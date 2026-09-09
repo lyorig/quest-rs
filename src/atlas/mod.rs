@@ -1,15 +1,16 @@
-use halcyon::traits::BlendMode as _;
+use sandlot::traits::BlendMode as _;
 use std::fmt::Display;
 
-use halcyon::{
+use sandlot::{
     color::Rgba,
     pixels::BlendMode,
+    pixels::PixelFormat,
     properties::Properties,
     rect::{Point, PointI32, RectF32},
     renderer::Renderer,
     resource::{Ref, Resource},
     surface::Surface,
-    texture::{PixelFormat, Texture, TextureAccess},
+    texture::{Texture, TextureAccess},
 };
 
 use rectpack2d_rs::{
@@ -144,7 +145,7 @@ impl Atlas {
 
     pub fn remove(&mut self, i: AtlasId) {
         let Some(data) = self.data.get_mut(i.0 as usize) else {
-            halcyon::log!("[Atlas] Trying to remove non-existent glyph ({i:?})");
+            sandlot::log!("[Atlas] Trying to remove non-existent glyph ({i:?})");
             return;
         };
 
@@ -162,7 +163,7 @@ impl Atlas {
 
         // PERF: This means "just copy the textures without doing any calculations"
         // which is absolutely sufficient for our case.
-        new_tex.set_blend_mode(BlendMode::None);
+        new_tex.set_blend_mode(BlendMode::NONE);
 
         let old_tgt = rnd.xchg_target(new_tex.as_ref()).unwrap();
         let old_col = rnd.xchg_draw_color_f32(Rgba::TRANSPARENT);
@@ -175,7 +176,7 @@ impl Atlas {
         }
 
         let s = util::read_pixels(rnd, new_tex.as_ref()).expect("Cannot read atlas texture");
-        new_tex.set_blend_mode(BlendMode::AddPremultiplied);
+        new_tex.set_blend_mode(BlendMode::ADD_PREMUL);
         self.texture = Some(new_tex);
 
         if let Some(ref viewer) = self.viewer {
@@ -306,7 +307,7 @@ impl Atlas {
     // }
 
     fn copy_some(&mut self, rnd: Ref<Renderer>, tex: Ref<Texture>) {
-        tex.set_blend_mode(BlendMode::None);
+        tex.set_blend_mode(BlendMode::NONE);
 
         for d in &mut self.data {
             match d {

@@ -1,6 +1,6 @@
 use std::ffi::CStr;
 
-use halcyon::{
+use sandlot::{
     Result,
     rect::PointF32,
     renderer::Renderer,
@@ -13,7 +13,7 @@ use crate::{atlas::Atlas, font::provider::GlyphProvider};
 pub mod provider;
 pub mod store;
 
-/// A Halcyon Font whose glyphs are cached in an [`Atlas`].
+/// A Sandlot [`sandlot::ttf::Font`] whose glyphs are cached in an [`Atlas`].
 pub struct Font<'t, GP: GlyphProvider> {
     pub font: ttf::Font<'t>,
     map: GP,

@@ -1,7 +1,7 @@
-use halcyon::{traits::BlendMode as _, ttf};
+use sandlot::{traits::BlendMode as _, ttf};
 use std::time::Instant;
 
-use halcyon::{
+use sandlot::{
     Result,
     color::Rgba,
     event::{Event, EventIter},
@@ -57,7 +57,7 @@ impl<'t> Game<'t> {
             .vsync(1)
             .build_cleanup()?;
 
-        renderer.set_blend_mode(BlendMode::Blend);
+        renderer.set_blend_mode(BlendMode::BLEND);
 
         let res_ldr = ResourceLoader::from_pref()?;
         let mut atlas = Atlas::new();
@@ -196,7 +196,7 @@ impl<'t> Game<'t> {
 
         self.console = match self.console.take() {
             None => {
-                chk!(halcyon::keyboard::text_input_start(wnd));
+                chk!(Event::enable_text_input(wnd));
 
                 let np = self.console_cache.next_placeholder();
                 self.font_alloc(CONSOLE_FONT, np);
@@ -210,7 +210,7 @@ impl<'t> Game<'t> {
             }
 
             Some(ac) => {
-                chk!(halcyon::keyboard::text_input_stop(wnd));
+                chk!(Event::disable_text_input(wnd));
 
                 self.fonts
                     .free(CONSOLE_FONT, self.console_cache.writer.data());

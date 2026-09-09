@@ -1,4 +1,4 @@
-use halcyon::mod_reexport;
+use sandlot::mod_reexport;
 
 use crate::font::store::FontId;
 

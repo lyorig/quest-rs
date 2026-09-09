@@ -1,4 +1,4 @@
-use halcyon::{
+use sandlot::{
     rect::{PointF32, PointI32, RectF32},
     renderer::Renderer,
     resource::Ref,
@@ -28,7 +28,7 @@ const PLACEHOLDERS: [&str; 41] = [
     "[with eye serene]",
     "[is anyone there?]",
     "[food for thought]",
-    "[made with Halcyon]",
+    "[made with Sandlot]",
     "[49.0481N, 17.4838E]",
     "[are you satisfied?]",
     "[enter command here]",

@@ -3,7 +3,7 @@
 
 use std::mem::ManuallyDrop;
 
-use halcyon::{Result, error::Error, msgbox::ButtonLayout, subsystem::Video, ttf};
+use sandlot::{Result, error::Error, msgbox::ButtonLayout, subsystem::Video, ttf};
 
 use crate::game::Game;
 
@@ -15,8 +15,8 @@ mod game;
 mod util;
 
 fn fail(e: Error) {
-    use halcyon::msgbox;
-    use halcyon::msgbox::Severity;
+    use sandlot::msgbox;
+    use sandlot::msgbox::Severity;
 
     dprintln!("Launch error: \"{e}\"");
 
@@ -30,7 +30,7 @@ fn fail(e: Error) {
 }
 
 fn run() -> Result<()> {
-    let ctx = halcyon::Context::new();
+    let ctx = sandlot::Context::new();
     let _vid = ManuallyDrop::new(Video::new(&ctx)?);
 
     let ttf = ttf::Context::new()?;

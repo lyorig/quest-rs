@@ -1,4 +1,4 @@
-use halcyon::clipboard;
+use sandlot::clipboard;
 use sdl3_sys::keycode::*;
 
 use crate::{atlas::Atlas, console::CONSOLE_FONT, font::store::FontStore};
@@ -59,7 +59,7 @@ impl Field {
                     break 'a;
                 }
 
-                if halcyon::keyboard::mod_state() & SDL_KMOD_CTRL != 0 {
+                if sandlot::keyboard::mod_state() & SDL_KMOD_CTRL != 0 {
                     let mut begin: usize;
                     let mut end: usize;
 
@@ -155,7 +155,7 @@ impl Field {
             }
 
             SDLK_V => {
-                if halcyon::keyboard::mod_state() & SDL_KMOD_CTRL != 0 && clipboard::has_text() {
+                if sandlot::keyboard::mod_state() & SDL_KMOD_CTRL != 0 && clipboard::has_text() {
                     let clip = clipboard::text();
                     self.process_str(clip.to_str(), fonts, atlas);
 

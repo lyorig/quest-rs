@@ -1,7 +1,7 @@
 # Quickstart
 
-quest-rs is a 2D video game written in Rust. It uses SDL via the halcyon-rs crate,
-which provides bindings; see `halcyon-rs/AGENTS.md` for more info.
+quest-rs is a 2D video game written in Rust. It uses SDL via the Sandlot crate,
+which provides bindings; see `sandlot/AGENTS.md` for more info.
 
 # General rules
 

@@ -1,6 +1,6 @@
 use std::{fmt::Write, time::Duration};
 
-use halcyon::{
+use sandlot::{
     color::{Rgb, Rgba},
     rect::{PointF32, RectF32},
     renderer::Renderer,

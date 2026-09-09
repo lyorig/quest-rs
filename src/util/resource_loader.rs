@@ -1,6 +1,6 @@
 use std::ffi::{CStr, CString};
 
-use halcyon::{Result, boxed};
+use sandlot::{Result, boxed};
 
 /// A simple string wrapper that provides utility methods for
 /// constructing a [`std::path::Path`] relative to the directory
@@ -11,7 +11,7 @@ pub struct ResourceLoader {
 
 impl ResourceLoader {
     pub fn from_pref() -> Result<Self> {
-        halcyon::fs::pref_path(c"cz.lyorig", c"quest").map(|s| Self {
+        sandlot::fs::pref_path(c"cz.lyorig", c"quest").map(|s| Self {
             root: s.into_boxed_str(),
         })
     }

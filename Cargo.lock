@@ -9,16 +9,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da"
 
 [[package]]
-name = "halcyon"
-version = "0.1.0"
-dependencies = [
- "bitflags",
- "paste",
- "sdl3-sys",
- "sdl3-ttf-sys",
-]
-
-[[package]]
 name = "paste"
 version = "1.0.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -34,14 +24,24 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 name = "quest-rs"
 version = "0.1.0"
 dependencies = [
- "halcyon",
  "rectpack2d-rs",
+ "sandlot",
  "sdl3-sys",
 ]
 
 [[package]]
 name = "rectpack2d-rs"
 version = "0.1.0"
+
+[[package]]
+name = "sandlot"
+version = "0.1.2"
+dependencies = [
+ "bitflags",
+ "paste",
+ "sdl3-sys",
+ "sdl3-ttf-sys",
+]
 
 [[package]]
 name = "sdl3-sys"

@@ -1,4 +1,4 @@
-use halcyon::{Result, renderer::Renderer, resource::Ref, surface::Surface, texture::Texture};
+use sandlot::{Result, renderer::Renderer, resource::Ref, surface::Surface, texture::Texture};
 
 pub mod resource_loader;
 pub mod scheduler;
@@ -10,9 +10,9 @@ pub mod scheduler;
 ///
 /// # Example
 /// ```rust
-/// use halcyon::chk;
-/// use halcyon::traits::Ref;
-/// use halcyon::renderer::Renderer;
+/// use sandlot::chk;
+/// use sandlot::traits::Ref;
+/// use sandlot::renderer::Renderer;
 ///
 /// fn render(rnd: Ref<Renderer>) {
 ///     // this should never really fail, but just in case
