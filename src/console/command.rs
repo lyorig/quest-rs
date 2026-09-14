@@ -1,8 +1,8 @@
 use std::{fmt::Write, str::Split};
 
-use sandlot::{error::Error, resource::Resource};
+use sandlot::error::Error;
 
-use crate::{atlas::viewer::Viewer, console::cache::Cache, game::Game};
+use crate::{console::cache::Cache, game::Game};
 
 type ArgsSplit<'a> = Split<'a, char>;
 type CommandFn = fn(&mut Game, ArgsSplit);
@@ -37,8 +37,8 @@ fn cmd_help(res: &mut Game, mut args: ArgsSplit) {
     }
 }
 
-fn cmd_exit(_: &mut Game, _: ArgsSplit) {
-    Game::quit();
+fn cmd_exit(game: &mut Game, _: ArgsSplit) {
+    game.quit()
 }
 
 fn cmd_commit(res: &mut Game, _: ArgsSplit) {
@@ -76,20 +76,20 @@ fn cmd_atlas(res: &mut Game, mut args: ArgsSplit) {
     };
 
     match arg {
-        "open" => {
-            if let Some(surf) = res.read_atlas_pixels() {
-                match Viewer::new() {
-                    Ok(viewer) => {
-                        let s = surf.expect("Cannot read atlas pixels");
-                        viewer.update(s, res.atlas.areas());
+        // "open" => {
+        //     if let Some(surf) = res.read_atlas_pixels() {
+        //         match Viewer::new() {
+        //             Ok(viewer) => {
+        //                 let s = surf.expect("Cannot read atlas pixels");
+        //                 viewer.update(s, res.atlas.areas());
 
-                        res.atlas.viewer = Some(viewer);
-                    }
-                    Err(e) => _ = writeln!(res.writer(), "Cannot init viewer: {e}"),
-                }
-            }
-        }
-        "close" => res.atlas.viewer = None,
+        //                 res.atlas.viewer = Some(viewer);
+        //             }
+        //             Err(e) => _ = writeln!(res.writer(), "Cannot init viewer: {e}"),
+        //         }
+        //     }
+        // }
+        // "close" => res.atlas.viewer = None,
         "list" => {
             for (i, data) in res.atlas.data().enumerate() {
                 _ = writeln!(res.console_cache.writer, "{i}: {data}");

@@ -8,7 +8,7 @@ use sandlot::{
     properties::Properties,
     rect::{Point, PointI32, RectF32},
     renderer::Renderer,
-    resource::{Ref, Resource},
+    resource::Ref,
     surface::Surface,
     texture::{Texture, TextureAccess},
 };
@@ -21,9 +21,9 @@ use rectpack2d_rs::{
     rect_structs::RectXYWH,
 };
 
-use crate::{atlas::viewer::Viewer, chk, util};
+use crate::chk;
 
-pub mod viewer;
+// pub mod viewer;
 
 const fn to_frect(src: RectXYWH) -> RectF32 {
     RectF32::xywh(src.x as f32, src.y as f32, src.w as f32, src.h as f32)
@@ -93,7 +93,7 @@ impl Data {
 #[derive(Clone, Copy, Debug)]
 pub struct AtlasId(u8);
 
-pub struct Atlas {
+pub struct Atlas<'ctx, 'vid, 'wnd, 'rnd> {
     /// Stores both rectangles and staged surfaces.
     data: Vec<Data>,
 
@@ -107,19 +107,16 @@ pub struct Atlas {
     pack_queued: bool,
 
     /// The atlas texture itself.
-    pub texture: Option<Texture>,
-
-    pub viewer: Option<Viewer>,
+    pub texture: Option<Texture<'ctx, 'vid, 'wnd, 'rnd>>,
 }
 
-impl Atlas {
+impl<'ctx, 'vid, 'wnd, 'rnd> Atlas<'ctx, 'vid, 'wnd, 'rnd> {
     pub fn new() -> Self {
         Self {
             data: Vec::new(),
             empty_spaces: EmptySpaces::default(),
             pack_queued: false,
             texture: None,
-            viewer: None,
         }
     }
 
@@ -152,20 +149,20 @@ impl Atlas {
         data.invalidate();
     }
 
-    fn create_texture(&mut self, rnd: Ref<Renderer>, size: PointI32) {
+    fn create_texture(&mut self, rnd: Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>, size: PointI32) {
         let props = Properties::global().unwrap();
-        let new_tex = Texture::builder(rnd, props)
+        let new_tex = Texture::builder(props)
             .format(PixelFormat::RGBA32)
             .access(TextureAccess::Target)
             .size(size)
-            .build_cleanup()
+            .build_cleanup(rnd)
             .unwrap();
 
         // PERF: This means "just copy the textures without doing any calculations"
         // which is absolutely sufficient for our case.
         new_tex.set_blend_mode(BlendMode::NONE);
 
-        let old_tgt = rnd.xchg_target(new_tex.as_ref()).unwrap();
+        let old_tgt = unsafe { rnd.xchg_target(new_tex.as_ref()).unwrap() };
         let old_col = rnd.xchg_draw_color_f32(Rgba::TRANSPARENT);
 
         chk!(rnd.clear());
@@ -175,16 +172,13 @@ impl Atlas {
             None => self.copy_none(rnd),
         }
 
-        let s = util::read_pixels(rnd, new_tex.as_ref()).expect("Cannot read atlas texture");
         new_tex.set_blend_mode(BlendMode::ADD_PREMUL);
+
+        chk!(rnd.set_target_opt(old_tgt));
+
         self.texture = Some(new_tex);
 
-        if let Some(ref viewer) = self.viewer {
-            viewer.update(s, self.areas());
-        }
-
         rnd.set_draw_color_f32(old_col);
-        chk!(rnd.set_target_opt(old_tgt));
     }
 
     pub fn data(&self) -> impl Iterator<Item = &Data> {
@@ -202,7 +196,7 @@ impl Atlas {
         self.data.iter().filter_map(fm)
     }
 
-    pub fn pack(&mut self, rnd: Ref<Renderer>) {
+    pub fn pack(&mut self, rnd: Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>) {
         if !self.pack_queued {
             return;
         }
@@ -306,7 +300,11 @@ impl Atlas {
     //     rnd.set_blend_mode(old_blend);
     // }
 
-    fn copy_some(&mut self, rnd: Ref<Renderer>, tex: Ref<Texture>) {
+    fn copy_some(
+        &mut self,
+        rnd: Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
+        tex: Ref<Texture<'ctx, 'vid, 'wnd, 'rnd>>,
+    ) {
         tex.set_blend_mode(BlendMode::NONE);
 
         for d in &mut self.data {
@@ -357,7 +355,7 @@ impl Atlas {
         }
     }
 
-    pub fn tex(&self) -> Ref<'_, Texture> {
+    pub fn tex(&self) -> Ref<'_, Texture<'ctx, 'vid, 'wnd, 'rnd>> {
         self.texture
             .as_ref()
             .expect("Atlas texture not initialized")

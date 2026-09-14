@@ -1,8 +1,8 @@
 use sandlot::{
-    Result,
+    Result, init,
     rect::{PointF32, PointI32},
     renderer::Renderer,
-    resource::{Ref, Resource},
+    resource::Ref,
     ttf::{self, Text},
 };
 
@@ -31,7 +31,11 @@ pub struct FontStoreGeneric<'t, GP: GlyphProvider> {
 }
 
 impl<'t, GP: GlyphProvider> FontStoreGeneric<'t, GP> {
-    pub fn new(ttf: &'t ttf::Context, rl: ResourceLoader, atlas: &mut Atlas) -> Result<Self> {
+    pub fn new(
+        ttf: init::Ref<'t, ttf::Context>,
+        rl: ResourceLoader,
+        atlas: &mut Atlas,
+    ) -> Result<Self> {
         let ubuntu = Font::new(ttf, &rl.resolve("UbuntuMono.ttf"), 32.0, atlas)?;
         Ok(Self { array: [ubuntu] })
     }

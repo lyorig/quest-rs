@@ -56,7 +56,7 @@ const PLACEHOLDERS: [&str; 41] = [
 /// Not all data needs to/should be recreated every time the console is activated
 /// (i.e. on every [`super::Inner::new`]). This struct aims to achieve just
 /// that, while also preventing double-mutable-borrow errors that would otherwise
-/// occur if the calling [`super::Console`] passed itself as a parameter.
+/// occur if the calling object passed itself as a parameter.
 pub struct Cache {
     /// The current index into [`PLACEHOLDERS`] used for
     /// generating, well, placeholders.

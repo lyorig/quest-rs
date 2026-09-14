@@ -1,19 +1,13 @@
 use std::ffi::CStr;
 
-use sandlot::{
-    Result,
-    rect::PointF32,
-    renderer::Renderer,
-    resource::{Ref, Resource},
-    ttf,
-};
+use sandlot::{Result, init, rect::PointF32, renderer::Renderer, resource::Ref, ttf};
 
 use crate::{atlas::Atlas, font::provider::GlyphProvider};
 
 pub mod provider;
 pub mod store;
 
-/// A Sandlot [`sandlot::ttf::Font`] whose glyphs are cached in an [`Atlas`].
+/// A Sandlot [`ttf::Font`] whose glyphs are cached in an [`Atlas`].
 pub struct Font<'t, GP: GlyphProvider> {
     pub font: ttf::Font<'t>,
     map: GP,
@@ -21,12 +15,12 @@ pub struct Font<'t, GP: GlyphProvider> {
 
 impl<'t, GP: GlyphProvider> Font<'t, GP> {
     pub fn new(
-        ttf: &'t ttf::Context,
+        ttf: init::Ref<'t, ttf::Context>,
         font_path: &CStr,
         size: f32,
         atlas: &mut Atlas,
     ) -> Result<Self> {
-        let font = ttf.open(font_path, size)?;
+        let font = ttf::Font::open(ttf, font_path, size)?;
 
         assert!(
             font.is_mono(),

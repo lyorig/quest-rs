@@ -34,8 +34,11 @@ macro_rules! chk {
 }
 
 /// Reads a [`Texture`]'s pixels using a [`Renderer`] into a [`Surface`].
-pub fn read_pixels(rnd: Ref<Renderer>, tex: Ref<Texture>) -> Result<Surface> {
-    let old_tgt = rnd.xchg_target(tex)?;
+pub fn read_pixels<'ctx, 'vid, 'wnd>(
+    rnd: Ref<Renderer<'ctx, 'vid, 'wnd>>,
+    tex: Ref<Texture<'ctx, 'vid, 'wnd, '_>>,
+) -> Result<Surface> {
+    let old_tgt = unsafe { rnd.xchg_target(tex) }?;
     let surface = rnd.read_target()?;
 
     rnd.set_target_opt(old_tgt)?;

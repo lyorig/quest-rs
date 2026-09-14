@@ -5,7 +5,6 @@ use sandlot::{
     properties::Properties,
     rect::{Point, RectF32},
     renderer::Renderer,
-    resource::Resource,
     surface::Surface,
     texture::Texture,
     window::Window,
@@ -18,7 +17,6 @@ pub struct Viewer {
     /// window from the device, then the window drops, then the device drops.
     renderer: Renderer,
     pub window: Window,
-    device: Device,
 }
 
 impl Viewer {

@@ -3,7 +3,10 @@
 
 use std::mem::ManuallyDrop;
 
-use sandlot::{Result, error::Error, msgbox::ButtonLayout, subsystem::Video, ttf};
+use sandlot::{
+    Result, error::Error, init::Video, msgbox::ButtonLayout, properties::Properties, rect::Point,
+    renderer::Renderer, ttf, window::Window,
+};
 
 use crate::game::Game;
 
@@ -30,11 +33,30 @@ fn fail(e: Error) {
 }
 
 fn run() -> Result<()> {
-    let ctx = sandlot::Context::new();
-    let _vid = ManuallyDrop::new(Video::new(&ctx)?);
+    let ctx = sandlot::init::Context::new();
+    let vid = ManuallyDrop::new(Video::init(&ctx)?);
 
-    let ttf = ttf::Context::new()?;
-    let mut game = Game::new(&ttf)?;
+    let props = Properties::global()?;
+
+    let window = Window::builder(props)
+        .title(c"HalodaQuest")
+        .size(Point::new(1280, 720))
+        .position(Point::new(Window::POS_CENTERED, Window::POS_CENTERED))
+        .resizable(true)
+        .build_cleanup(vid.as_ref())?;
+
+    let renderer = Renderer::builder(props)
+        .window(window.as_ref())
+        .vsync(1)
+        .build_cleanup()?;
+
+    let ttf = ttf::Context::init()?;
+    let mut game = Game::new(
+        vid.as_ref(),
+        ttf.as_ref(),
+        window.as_ref(),
+        renderer.as_ref(),
+    )?;
 
     game.main_loop();
 

@@ -1,18 +1,9 @@
-use sandlot::{traits::BlendMode as _, ttf};
-use std::time::Instant;
+use sandlot::{init, resource, traits::BlendMode as _, ttf};
+use std::{ffi::CStr, time::Instant};
 
 use sandlot::{
-    Result,
-    color::Rgba,
-    event::{Event, EventIter},
-    pixels::BlendMode,
-    properties::Properties,
-    rect::{Point, PointF32},
-    renderer::Renderer,
-    resource::Resource,
-    surface::Surface,
-    util::c_ptr_to_str,
-    window::Window,
+    Result, color::Rgba, event::Event, pixels::BlendMode, rect::PointF32, renderer::Renderer,
+    surface::Surface, window::Window,
 };
 
 use sdl3_sys::keycode::*;
@@ -25,13 +16,13 @@ use crate::{
     util::{self, resource_loader::ResourceLoader},
 };
 
-pub struct Game<'t> {
-    pub atlas: Atlas,
+pub struct Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
+    pub atlas: Atlas<'ctx, 'vid, 'wnd, 'rnd>,
 
-    pub renderer: Renderer,
-    pub window: Window,
+    pub window: resource::Ref<'wnd, Window<'ctx, 'vid>>,
+    pub renderer: resource::Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
 
-    pub fonts: FontStore<'t>,
+    pub fonts: FontStore<'ttf>,
 
     /// Caches the time at which the frame began, so that all calculations within a frame
     /// are consistent and only a single `rdtsc` (or similar) is performed.
@@ -39,39 +30,33 @@ pub struct Game<'t> {
 
     pub console: Option<console::Inner>,
     pub console_cache: console::Cache,
+
+    pub video: init::Ref<'vid, init::Video<'ctx>>,
 }
 
-impl<'t> Game<'t> {
-    pub fn new(ttf: &'t ttf::Context) -> Result<Self> {
-        let props = Properties::global()?;
-
-        let window = Window::builder(props)
-            .title(c"HalodaQuest")
-            .size(Point::new(1280, 720))
-            .position(Point::new(Window::POS_CENTERED, Window::POS_CENTERED))
-            .resizable(true)
-            .build_cleanup()?;
-
-        let renderer = Renderer::builder(props)
-            .window(window.as_ref())
-            .vsync(1)
-            .build_cleanup()?;
-
+impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
+    pub fn new(
+        video: init::Ref<'vid, init::Video<'ctx>>,
+        ttf: init::Ref<'ttf, ttf::Context>,
+        window: resource::Ref<'wnd, Window<'ctx, 'vid>>,
+        renderer: resource::Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
+    ) -> Result<Self> {
         renderer.set_blend_mode(BlendMode::BLEND);
 
         let res_ldr = ResourceLoader::from_pref()?;
         let mut atlas = Atlas::new();
         let fonts = FontStore::new(ttf, res_ldr, &mut atlas)?;
-        let console_cache = console::Cache::new(&fonts, renderer.as_ref());
+        let console_cache = console::Cache::new(&fonts, renderer);
 
         Ok(Self {
             atlas,
-            renderer,
             window,
+            renderer,
             fonts,
             now: Instant::now(),
             console: None,
             console_cache,
+            video,
         })
     }
 
@@ -96,12 +81,12 @@ impl<'t> Game<'t> {
                 c.update_delta(dt);
             }
 
-            self.atlas.pack(self.renderer.as_ref());
+            self.atlas.pack(self.renderer);
 
             if let Some(ref mut c) = self.console {
                 c.draw(
                     &mut self.console_cache,
-                    self.renderer.as_ref(),
+                    self.renderer,
                     &mut self.fonts,
                     &mut self.atlas,
                 );
@@ -114,7 +99,7 @@ impl<'t> Game<'t> {
     }
 
     fn process_events(&mut self) -> bool {
-        for evt in EventIter::new() {
+        for evt in self.video.events().iter() {
             match evt {
                 Event::Quit => return false,
                 Event::KeyDown(k) => match k.key {
@@ -133,11 +118,15 @@ impl<'t> Game<'t> {
                 },
                 Event::MouseWheelMotion(m) => {
                     if let Some(ref mut c) = self.console {
-                        c.process_mouse(self.renderer.as_ref(), &mut self.console_cache, m);
+                        c.process_mouse(self.renderer, &mut self.console_cache, m);
                     }
                 }
                 Event::TextInput(ti) => {
-                    let text = unsafe { c_ptr_to_str(ti.text) };
+                    let text = unsafe {
+                        let cs = CStr::from_ptr(ti.text);
+                        str::from_utf8_unchecked(cs.to_bytes())
+                    };
+
                     if let Some(ref mut c) = self.console {
                         c.process_str(
                             &mut self.console_cache,
@@ -161,8 +150,8 @@ impl<'t> Game<'t> {
         });
     }
 
-    pub fn quit() {
-        chk!(Event::Quit.push());
+    pub fn quit(&self) {
+        chk!(self.video.events().push(&Event::Quit));
     }
 
     pub fn font_alloc(&mut self, i: FontId, text: &str) {
@@ -174,29 +163,23 @@ impl<'t> Game<'t> {
     }
 
     pub fn font_draw(&self, id: FontId, text: &str, origin: &mut PointF32, glyph_size: PointF32) {
-        self.fonts.draw(
-            id,
-            self.renderer.as_ref(),
-            &self.atlas,
-            text,
-            origin,
-            glyph_size,
-        )
+        self.fonts
+            .draw(id, self.renderer, &self.atlas, text, origin, glyph_size)
     }
 
     pub fn read_atlas_pixels(&self) -> Option<Result<Surface>> {
         self.atlas
             .texture
             .as_ref()
-            .map(|t| util::read_pixels(self.renderer.as_ref(), t.as_ref()))
+            .map(|t| util::read_pixels(self.renderer, t.as_ref()))
     }
 
     pub fn toggle_console(&mut self) {
-        let wnd = self.window.as_ref();
+        let wnd = self.window;
 
         self.console = match self.console.take() {
             None => {
-                chk!(Event::enable_text_input(wnd));
+                chk!(self.video.events().enable_text_input(wnd));
 
                 let np = self.console_cache.next_placeholder();
                 self.font_alloc(CONSOLE_FONT, np);
@@ -210,7 +193,7 @@ impl<'t> Game<'t> {
             }
 
             Some(ac) => {
-                chk!(Event::disable_text_input(wnd));
+                chk!(self.video.events().disable_text_input(wnd));
 
                 self.fonts
                     .free(CONSOLE_FONT, self.console_cache.writer.data());
