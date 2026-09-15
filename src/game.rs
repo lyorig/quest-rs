@@ -17,21 +17,25 @@ use crate::{
 };
 
 pub struct Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
-    pub atlas: Atlas<'ctx, 'vid, 'wnd, 'rnd>,
+    // Subsystems:
+    pub context: init::Ref<'ctx, init::Context>,
+    pub video: init::Ref<'vid, init::Video<'ctx>>,
+    pub ttf: init::Ref<'ttf, ttf::Context>,
 
+    // Resources:
     pub window: resource::Ref<'wnd, Window<'ctx, 'vid>>,
     pub renderer: resource::Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
 
+    // Extra:
+    pub atlas: Atlas<'ctx, 'vid, 'wnd, 'rnd>,
     pub fonts: FontStore<'ttf>,
-
-    /// Caches the time at which the frame began, so that all calculations within a frame
-    /// are consistent and only a single `rdtsc` (or similar) is performed.
-    pub now: Instant,
 
     pub console: Option<console::Inner>,
     pub console_cache: console::Cache,
 
-    pub video: init::Ref<'vid, init::Video<'ctx>>,
+    /// Caches the time at which the frame began, so that all calculations within a frame
+    /// are consistent and only a single `rdtsc` (or similar) is performed.
+    pub now: Instant,
 }
 
 impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
@@ -40,6 +44,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
         ttf: init::Ref<'ttf, ttf::Context>,
         window: resource::Ref<'wnd, Window<'ctx, 'vid>>,
         renderer: resource::Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
+        context: init::Ref<'ctx, init::Context>,
     ) -> Result<Self> {
         renderer.set_blend_mode(BlendMode::BLEND);
 
@@ -49,14 +54,20 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
         let console_cache = console::Cache::new(&fonts, renderer);
 
         Ok(Self {
-            atlas,
+            context,
+            video,
+            ttf,
+
             window,
             renderer,
+
+            atlas,
             fonts,
-            now: Instant::now(),
+
             console: None,
             console_cache,
-            video,
+
+            now: Instant::now(),
         })
     }
 
@@ -81,7 +92,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
                 c.update_delta(dt);
             }
 
-            self.atlas.pack(self.renderer);
+            self.atlas.pack(self.renderer, self.context);
 
             if let Some(ref mut c) = self.console {
                 c.draw(
@@ -99,7 +110,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
     }
 
     fn process_events(&mut self) -> bool {
-        for evt in self.video.events().iter() {
+        for evt in self.video.events().iter().collect::<Box<[_]>>() {
             match evt {
                 Event::Quit => return false,
                 Event::KeyDown(k) => match k.key {
@@ -112,6 +123,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
                                 &mut self.fonts,
                                 &mut self.atlas,
                                 other,
+                                self.video,
                             );
                         }
                     }

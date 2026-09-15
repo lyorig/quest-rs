@@ -1,4 +1,4 @@
-use sandlot::clipboard;
+use sandlot::init;
 use sdl3_sys::keycode::*;
 
 use crate::{atlas::Atlas, console::CONSOLE_FONT, font::store::FontStore};
@@ -52,6 +52,7 @@ impl Field {
         k: SDL_Keycode,
         fonts: &mut FontStore,
         atlas: &mut Atlas,
+        video: init::Ref<init::Video>,
     ) -> bool {
         match k {
             SDLK_BACKSPACE => 'a: {
@@ -155,8 +156,9 @@ impl Field {
             }
 
             SDLK_V => {
-                if sandlot::keyboard::mod_state() & SDL_KMOD_CTRL != 0 && clipboard::has_text() {
-                    let clip = clipboard::text();
+                if sandlot::keyboard::mod_state() & SDL_KMOD_CTRL != 0 && video.clipboard_has_text()
+                {
+                    let clip = video.clipboard_text();
                     self.process_str(clip.to_str(), fonts, atlas);
 
                     return true;

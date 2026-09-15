@@ -2,6 +2,7 @@ use std::{fmt::Write, time::Duration};
 
 use sandlot::{
     color::{Rgb, Rgba},
+    init,
     rect::{PointF32, RectF32},
     renderer::Renderer,
     resource::Ref,
@@ -68,8 +69,9 @@ impl Inner {
         fonts: &mut FontStore,
         atlas: &mut Atlas,
         k: SDL_Keycode,
+        video: init::Ref<init::Video>,
     ) {
-        let op = self.field.process_key(k, fonts, atlas);
+        let op = self.field.process_key(k, fonts, atlas, video);
 
         self.field.trim_check();
 

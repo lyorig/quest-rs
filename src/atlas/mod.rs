@@ -1,11 +1,10 @@
-use sandlot::traits::BlendMode as _;
+use sandlot::{init, traits::BlendMode as _};
 use std::fmt::Display;
 
 use sandlot::{
     color::Rgba,
     pixels::BlendMode,
     pixels::PixelFormat,
-    properties::Properties,
     rect::{Point, PointI32, RectF32},
     renderer::Renderer,
     resource::Ref,
@@ -149,8 +148,13 @@ impl<'ctx, 'vid, 'wnd, 'rnd> Atlas<'ctx, 'vid, 'wnd, 'rnd> {
         data.invalidate();
     }
 
-    fn create_texture(&mut self, rnd: Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>, size: PointI32) {
-        let props = Properties::global().unwrap();
+    fn create_texture(
+        &mut self,
+        rnd: Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
+        size: PointI32,
+        ctx: init::Ref<init::Context>,
+    ) {
+        let props = ctx.global_properties().unwrap();
         let new_tex = Texture::builder(props)
             .format(PixelFormat::RGBA32)
             .access(TextureAccess::Target)
@@ -196,7 +200,11 @@ impl<'ctx, 'vid, 'wnd, 'rnd> Atlas<'ctx, 'vid, 'wnd, 'rnd> {
         self.data.iter().filter_map(fm)
     }
 
-    pub fn pack(&mut self, rnd: Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>) {
+    pub fn pack(
+        &mut self,
+        rnd: Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
+        ctx: init::Ref<init::Context>,
+    ) {
         if !self.pack_queued {
             return;
         }
@@ -224,7 +232,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd> Atlas<'ctx, 'vid, 'wnd, 'rnd> {
             &input,
         );
 
-        self.create_texture(rnd, Point::new(size.w as _, size.h as _));
+        self.create_texture(rnd, Point::new(size.w as _, size.h as _), ctx);
     }
 
     fn extract_area(&self, id: AtlasId) -> RectF32 {

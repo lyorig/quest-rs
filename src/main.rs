@@ -4,15 +4,20 @@
 use std::mem::ManuallyDrop;
 
 use sandlot::{
-    Result, error::Error, init::Video, msgbox::ButtonLayout, properties::Properties, rect::Point,
-    renderer::Renderer, ttf, window::Window,
+    Result,
+    error::Error,
+    init::{AppKind, Context, Video},
+    msgbox::ButtonLayout,
+    rect::Point,
+    renderer::Renderer,
+    ttf,
+    window::Window,
 };
 
 use crate::game::Game;
 
 mod atlas;
 mod console;
-mod debug;
 mod font;
 mod game;
 mod util;
@@ -20,8 +25,6 @@ mod util;
 fn fail(e: Error) {
     use sandlot::msgbox;
     use sandlot::msgbox::Severity;
-
-    dprintln!("Launch error: \"{e}\"");
 
     let msg = e.into_cstring();
     chk!(msgbox::show(
@@ -33,10 +36,19 @@ fn fail(e: Error) {
 }
 
 fn run() -> Result<()> {
-    let ctx = sandlot::init::Context::new();
-    let vid = ManuallyDrop::new(Video::init(&ctx)?);
+    let ctx = Context::builder()
+        .name(c"Quest")
+        .version(c"0.1.0")
+        .creator(c"lyorig")
+        .kind(AppKind::Game)
+        .url(c"https://github.com/lyorig/quest-rs")
+        .identifier(c"cz.lyorig.quest")
+        .copyright(c"Copyright (c) 2026 lyorig. All rights reserved.")
+        .build()?;
 
-    let props = Properties::global()?;
+    let vid = ManuallyDrop::new(Video::init(ctx.as_ref())?);
+
+    let props = ctx.global_properties()?;
 
     let window = Window::builder(props)
         .title(c"HalodaQuest")
@@ -51,11 +63,13 @@ fn run() -> Result<()> {
         .build_cleanup()?;
 
     let ttf = ttf::Context::init()?;
+
     let mut game = Game::new(
         vid.as_ref(),
         ttf.as_ref(),
         window.as_ref(),
         renderer.as_ref(),
+        ctx.as_ref(),
     )?;
 
     game.main_loop();
