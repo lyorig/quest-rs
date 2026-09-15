@@ -3,7 +3,7 @@ use sandlot::{
     rect::{PointF32, PointI32},
     renderer::Renderer,
     resource::Ref,
-    ttf::{self, Text},
+    ttf::{self, RtStr, Text},
 };
 
 use crate::{
@@ -65,8 +65,12 @@ impl<'t, GP: GlyphProvider> FontStoreGeneric<'t, GP> {
     }
 
     pub fn glyph_size(&self, id: FontId) -> PointI32 {
-        let f = self.array[id.as_index()].font.as_ref();
-        let tx = Text::new(f, "X").unwrap();
+        let tx = {
+            let f = self.array[id.as_index()].font.as_ref();
+            let rt = unsafe { RtStr::new_unchecked("X") };
+            Text::new(f, rt).unwrap()
+        };
+
         tx.size()
     }
 }
