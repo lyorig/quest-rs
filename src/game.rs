@@ -92,7 +92,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
                 c.update_delta(dt);
             }
 
-            self.atlas.pack(self.renderer, self.context);
+            self.atlas.pack(self.context, self.renderer);
 
             if let Some(ref mut c) = self.console {
                 c.draw(

@@ -150,9 +150,9 @@ impl<'ctx, 'vid, 'wnd, 'rnd> Atlas<'ctx, 'vid, 'wnd, 'rnd> {
 
     fn create_texture(
         &mut self,
+        ctx: init::Ref<init::Context>,
         rnd: Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
         size: PointI32,
-        ctx: init::Ref<init::Context>,
     ) {
         let props = ctx.global_properties().unwrap();
         let new_tex = Texture::builder(props)
@@ -202,8 +202,8 @@ impl<'ctx, 'vid, 'wnd, 'rnd> Atlas<'ctx, 'vid, 'wnd, 'rnd> {
 
     pub fn pack(
         &mut self,
-        rnd: Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
         ctx: init::Ref<init::Context>,
+        rnd: Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
     ) {
         if !self.pack_queued {
             return;
@@ -232,7 +232,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd> Atlas<'ctx, 'vid, 'wnd, 'rnd> {
             &input,
         );
 
-        self.create_texture(rnd, Point::new(size.w as _, size.h as _), ctx);
+        self.create_texture(ctx, rnd, Point::new(size.w as _, size.h as _));
     }
 
     fn extract_area(&self, id: AtlasId) -> RectF32 {
