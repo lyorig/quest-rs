@@ -49,10 +49,10 @@ impl Field {
     /// Returns whether the cursor should be moved.
     pub fn process_key(
         &mut self,
+        video: init::Ref<init::Video>,
         k: SDL_Keycode,
         fonts: &mut FontStore,
         atlas: &mut Atlas,
-        video: init::Ref<init::Video>,
     ) -> bool {
         match k {
             SDLK_BACKSPACE => 'a: {
@@ -60,7 +60,7 @@ impl Field {
                     break 'a;
                 }
 
-                if sandlot::keyboard::mod_state() & SDL_KMOD_CTRL != 0 {
+                if video.keyboard_mod_state() & SDL_KMOD_CTRL != 0 {
                     let mut begin: usize;
                     let mut end: usize;
 
@@ -156,8 +156,7 @@ impl Field {
             }
 
             SDLK_V => {
-                if sandlot::keyboard::mod_state() & SDL_KMOD_CTRL != 0 && video.clipboard_has_text()
-                {
+                if video.keyboard_mod_state() & SDL_KMOD_CTRL != 0 && video.clipboard_has_text() {
                     let clip = video.clipboard_text();
                     self.process_str(clip.to_str(), fonts, atlas);
 

@@ -39,7 +39,7 @@ pub fn read_pixels<'ctx, 'vid, 'wnd>(
     tex: Ref<Texture<'ctx, 'vid, 'wnd, '_>>,
 ) -> Result<Surface> {
     let old_tgt = unsafe { rnd.xchg_target(tex) }?;
-    let surface = rnd.read_target()?;
+    let surface = rnd.read_target(None)?;
 
     rnd.set_target_opt(old_tgt)?;
 

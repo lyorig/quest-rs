@@ -71,7 +71,7 @@ impl Inner {
         k: SDL_Keycode,
         video: init::Ref<init::Video>,
     ) {
-        let op = self.field.process_key(k, fonts, atlas, video);
+        let op = self.field.process_key(video, k, fonts, atlas);
 
         self.field.trim_check();
 
@@ -125,7 +125,7 @@ impl Inner {
         atlas: &mut Atlas,
     ) {
         let old = rnd.xchg_draw_color_f32(Rgb::BLACK.with_alpha(0.5));
-        chk!(rnd.fill_target());
+        chk!(rnd.fill_rect(None));
 
         let mut curr_draw = TEXT_OFFSET;
 
@@ -178,11 +178,11 @@ impl Inner {
 
         if self.cursor_time.subsec_millis() < 500 {
             curr_draw.x = self.cursor_pos;
-            chk!(rnd.fill_rect(RectF32::new(curr_draw, cd.glyph_size)));
+            chk!(rnd.fill_rect(Some(&RectF32::new(curr_draw, cd.glyph_size))));
         }
 
         rnd.set_draw_color_f32(Rgba::new(0.5, 0.5, 0.5, 0.8));
-        chk!(rnd.fill_rect(cd.scroll_bar));
+        chk!(rnd.fill_rect(Some(&cd.scroll_bar)));
 
         rnd.set_draw_color_f32(old);
     }

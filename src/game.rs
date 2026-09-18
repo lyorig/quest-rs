@@ -26,25 +26,22 @@ pub struct Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
     pub window: resource::Ref<'wnd, Window<'ctx, 'vid>>,
     pub renderer: resource::Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
 
-    // Extra:
+    // Quest-specific:
     pub atlas: Atlas<'ctx, 'vid, 'wnd, 'rnd>,
     pub fonts: FontStore<'ttf>,
-
     pub console: Option<console::Inner>,
     pub console_cache: console::Cache,
-
-    /// Caches the time at which the frame began, so that all calculations within a frame
-    /// are consistent and only a single `rdtsc` (or similar) is performed.
     pub now: Instant,
 }
 
 impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
     pub fn new(
+        context: init::Ref<'ctx, init::Context>,
         video: init::Ref<'vid, init::Video<'ctx>>,
         ttf: init::Ref<'ttf, ttf::Context>,
+
         window: resource::Ref<'wnd, Window<'ctx, 'vid>>,
         renderer: resource::Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
-        context: init::Ref<'ctx, init::Context>,
     ) -> Result<Self> {
         renderer.set_blend_mode(BlendMode::BLEND);
 
@@ -191,7 +188,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
 
         self.console = match self.console.take() {
             None => {
-                chk!(self.video.events().enable_text_input(wnd));
+                chk!(self.video.enable_text_input(wnd));
 
                 let np = self.console_cache.next_placeholder();
                 self.font_alloc(CONSOLE_FONT, np);
@@ -205,7 +202,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
             }
 
             Some(ac) => {
-                chk!(self.video.events().disable_text_input(wnd));
+                chk!(self.video.disable_text_input(wnd));
 
                 self.fonts
                     .free(CONSOLE_FONT, self.console_cache.writer.data());

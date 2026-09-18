@@ -10,6 +10,8 @@ use sandlot::{
     msgbox::ButtonLayout,
     rect::Point,
     renderer::Renderer,
+    s,
+    str::Str,
     ttf,
     window::Window,
 };
@@ -30,20 +32,20 @@ fn fail(e: Error) {
     chk!(msgbox::show(
         Severity::Error,
         ButtonLayout::LeftToRight,
-        c"Game launch failed",
-        &msg
+        s!("Game launch failed"),
+        Str::try_from(msg.as_c_str()).unwrap_or(s!("Error is not UTF-8"))
     ));
 }
 
 fn run() -> Result<()> {
     let ctx = Context::builder()
-        .name(c"Quest")
-        .version(c"0.1.0")
-        .creator(c"lyorig")
+        .name(s!("Quest"))
+        .version(s!("0.1.0"))
+        .creator(s!("lyorig"))
         .kind(AppKind::Game)
-        .url(c"https://github.com/lyorig/quest-rs")
-        .identifier(c"cz.lyorig.quest")
-        .copyright(c"Copyright (c) 2026 lyorig. All rights reserved.")
+        .url(s!("https://github.com/lyorig/quest-rs"))
+        .identifier(s!("cz.lyorig.quest"))
+        .copyright(s!("Copyright (c) 2026 lyorig. All rights reserved."))
         .build()?;
 
     let vid = ManuallyDrop::new(Video::init(ctx.as_ref())?);
@@ -65,11 +67,11 @@ fn run() -> Result<()> {
     let ttf = ttf::Context::init()?;
 
     let mut game = Game::new(
+        ctx.as_ref(),
         vid.as_ref(),
         ttf.as_ref(),
         window.as_ref(),
         renderer.as_ref(),
-        ctx.as_ref(),
     )?;
 
     game.main_loop();
