@@ -2,16 +2,16 @@ use sandlot::{init, resource, traits::BlendMode as _, ttf};
 use std::{ffi::CStr, time::Instant};
 
 use sandlot::{
-    Result, color::Rgba, event::Event, pixels::BlendMode, rect::PointF32, renderer::Renderer,
+    color::Rgba, event::Event, pixels::BlendMode, rect::PointF32, renderer::Renderer,
     surface::Surface, window::Window,
 };
 
-use sdl3_sys::keycode::*;
+use sdl3_sys::keycode::{SDLK_F1, SDLK_RETURN};
 
 use crate::{
     atlas::Atlas,
-    chk,
     console::{self, CONSOLE_FONT, PREFIX_TEXT},
+    error::Error,
     font::store::{FontId, FontStore},
     util::{self, resource_loader::ResourceLoader},
 };
@@ -45,12 +45,12 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
         window: resource::Ref<'wnd, Window<'ctx, 'vid>>,
         renderer: resource::Ref<'rnd, Renderer<'ctx, 'vid, 'wnd>>,
         context: init::Ref<'ctx, init::Context>,
-    ) -> Result<Self> {
+    ) -> Result<Self, sandlot::error::Error> {
         renderer.set_blend_mode(BlendMode::BLEND);
 
         let res_ldr = ResourceLoader::from_pref()?;
         let mut atlas = Atlas::new();
-        let fonts = FontStore::new(ttf, res_ldr, &mut atlas)?;
+        let fonts = FontStore::new(ttf, &res_ldr, &mut atlas)?;
         let console_cache = console::Cache::new(&fonts, renderer);
 
         Ok(Self {
@@ -71,16 +71,16 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
         })
     }
 
-    pub fn main_loop(&mut self) {
+    pub fn main_loop(&mut self) -> Result<(), Error> {
         loop {
             let old = self.renderer.draw_color_f32();
             self.renderer.set_draw_color_f32(Rgba::BLACK);
 
-            chk!(self.renderer.clear());
+            self.renderer.clear()?;
 
             // --- Processing ---
             if !self.process_events() {
-                break;
+                break Ok(());
             }
 
             // --- Updating ---
@@ -103,7 +103,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
                 );
             }
 
-            chk!(self.renderer.present());
+            self.renderer.present()?;
 
             self.renderer.set_draw_color_f32(old);
         }
@@ -114,7 +114,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
             match evt {
                 Event::Quit => return false,
                 Event::KeyDown(k) => match k.key {
-                    SDLK_F1 => self.toggle_console(),
+                    SDLK_F1 => _ = self.toggle_console(),
                     SDLK_RETURN => self.process_command(),
                     other => {
                         if let Some(ref mut c) = self.console {
@@ -162,8 +162,8 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
         });
     }
 
-    pub fn quit(&self) {
-        chk!(self.video.events().push(&Event::Quit));
+    pub fn quit(&self) -> Result<(), sandlot::error::Error> {
+        self.video.events().push(&Event::Quit)
     }
 
     pub fn font_alloc(&mut self, i: FontId, text: &str) {
@@ -176,22 +176,22 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
 
     pub fn font_draw(&self, id: FontId, text: &str, origin: &mut PointF32, glyph_size: PointF32) {
         self.fonts
-            .draw(id, self.renderer, &self.atlas, text, origin, glyph_size)
+            .draw(id, self.renderer, &self.atlas, text, origin, glyph_size);
     }
 
-    pub fn read_atlas_pixels(&self) -> Option<Result<Surface>> {
+    pub fn read_atlas_pixels(&self) -> Option<Result<Surface, sandlot::error::Error>> {
         self.atlas
             .texture
             .as_ref()
             .map(|t| util::read_pixels(self.renderer, t.as_ref()))
     }
 
-    pub fn toggle_console(&mut self) {
+    pub fn toggle_console(&mut self) -> Result<(), sandlot::error::Error> {
         let wnd = self.window;
 
         self.console = match self.console.take() {
             None => {
-                chk!(self.video.enable_text_input(wnd));
+                self.video.enable_text_input(wnd)?;
 
                 let np = self.console_cache.next_placeholder();
                 self.font_alloc(CONSOLE_FONT, np);
@@ -205,7 +205,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
             }
 
             Some(ac) => {
-                chk!(self.video.disable_text_input(wnd));
+                self.video.disable_text_input(wnd)?;
 
                 self.fonts
                     .free(CONSOLE_FONT, self.console_cache.writer.data());
@@ -217,6 +217,8 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
                 None
             }
         };
+
+        Ok(())
     }
 
     pub fn writer(&mut self) -> &mut console::Writer {

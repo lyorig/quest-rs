@@ -38,7 +38,12 @@ fn cmd_help(res: &mut Game, mut args: ArgsSplit) {
 }
 
 fn cmd_exit(game: &mut Game, _: ArgsSplit) {
-    game.quit()
+    if let Err(e) = game.quit() {
+        _ = writeln!(
+            game.writer(),
+            "could not send quit event, please alt-f4 instead: {e}"
+        );
+    }
 }
 
 fn cmd_commit(res: &mut Game, _: ArgsSplit) {

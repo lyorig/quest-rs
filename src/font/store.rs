@@ -15,13 +15,14 @@ use crate::{
     util::resource_loader::ResourceLoader,
 };
 
+#[derive(Clone, Copy)]
 pub struct FontId(u8);
 
 impl FontId {
     pub const UBUNTU_MONO: Self = Self(0);
 
-    const fn as_index(&self) -> usize {
-        self.0 as _
+    fn as_index(self) -> usize {
+        usize::from(self.0)
     }
 }
 
@@ -33,7 +34,7 @@ pub struct FontStoreGeneric<'t, GP: GlyphProvider> {
 impl<'t, GP: GlyphProvider> FontStoreGeneric<'t, GP> {
     pub fn new(
         ttf: init::Ref<'t, ttf::Context>,
-        rl: ResourceLoader,
+        rl: &ResourceLoader,
         atlas: &mut Atlas,
     ) -> Result<Self> {
         let ubuntu = Font::new(ttf, &rl.resolve("UbuntuMono.ttf"), 32.0, atlas)?;
@@ -61,7 +62,7 @@ impl<'t, GP: GlyphProvider> FontStoreGeneric<'t, GP> {
         origin: &mut PointF32,
         glyph_size: PointF32,
     ) {
-        self.array[id.as_index()].draw(text, rnd, atlas, origin, glyph_size)
+        self.array[id.as_index()].draw(text, rnd, atlas, origin, glyph_size);
     }
 
     pub fn glyph_size(&self, id: FontId) -> PointI32 {
