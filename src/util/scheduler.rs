@@ -47,7 +47,7 @@ impl<T> Scheduler<T> {
 
     pub fn schedule<F: FnOnce(&mut T) + 'static>(&mut self, when: Instant, func: F) {
         let cmd = Command::new(when, func);
-        self.heap.push(Reverse(cmd))
+        self.heap.push(Reverse(cmd));
     }
 
     pub fn update(&mut self, now: Instant, this: &mut T) {

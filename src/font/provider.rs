@@ -130,7 +130,7 @@ struct GlyphData {
 }
 
 impl GlyphData {
-    fn can_delete(&self) -> bool {
+    fn can_delete(self) -> bool {
         self.refcount == NonZeroU32::MIN
     }
 }
@@ -152,26 +152,23 @@ impl GlyphProvider for RefcountGlyphMap {
 
         let entry = &mut self.usage[Self::char_index(glyph)];
 
-        match entry {
-            Some(gd) => {
-                gd.refcount = gd
-                    .refcount
-                    .checked_add(1)
-                    .expect("[GlyphMap] Entry refcount overflow")
-            }
-            None => {
-                let surf = font
-                    .render_glyph_shaded(glyph, Rgba::WHITE, Rgba::BLACK)
-                    .unwrap();
+        if let Some(gd) = entry {
+            gd.refcount = gd
+                .refcount
+                .checked_add(1)
+                .expect("[GlyphMap] Entry refcount overflow");
+        } else {
+            let surf = font
+                .render_glyph_shaded(glyph, Rgba::WHITE, Rgba::BLACK)
+                .unwrap();
 
-                *entry = Some(GlyphData {
-                    // NOTE: NonZeroU32::MIN is used as a sentinel value, noting that this glyph
-                    // is available for deallocation. This is a somewhat hacky way to go about it,
-                    // but it leads a smaller struct size (8 vs. 12 bytes).
-                    refcount: unsafe { NonZeroU32::new_unchecked(NonZeroU32::MIN.get() + 1) },
-                    id: atlas.push(surf),
-                });
-            }
+            *entry = Some(GlyphData {
+                // NOTE: NonZeroU32::MIN is used as a sentinel value, noting that this glyph
+                // is available for deallocation. This is a somewhat hacky way to go about it,
+                // but it leads a smaller struct size (8 vs. 12 bytes).
+                refcount: unsafe { NonZeroU32::new_unchecked(NonZeroU32::MIN.get() + 1) },
+                id: atlas.push(surf),
+            });
         }
     }
 

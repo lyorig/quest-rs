@@ -1,4 +1,6 @@
 use sandlot::init;
+
+#[allow(clippy::wildcard_imports)]
 use sdl3_sys::keycode::*;
 
 use crate::{atlas::Atlas, console::CONSOLE_FONT, font::store::FontStore};
@@ -124,15 +126,15 @@ impl Field {
                         .replace_range(self.byte_index(begin)..self.byte_index(end), "");
 
                     return true;
-                } else {
-                    if self.cursor != 0 {
-                        self.cursor -= 1;
-                    }
-
-                    self.text.remove(self.cursor_byte_index());
-
-                    return true;
                 }
+
+                if self.cursor != 0 {
+                    self.cursor -= 1;
+                }
+
+                self.text.remove(self.cursor_byte_index());
+
+                return true;
             }
 
             SDLK_LEFT => {
@@ -187,6 +189,7 @@ impl Field {
         self.text.as_bytes()[i] as char
     }
 
+    #[allow(clippy::unused_self)]
     const fn byte_index(&self, i: usize) -> usize {
         // PERF: ASCII-only, so every char is 1 byte.
         i
