@@ -60,7 +60,7 @@ impl Field {
                     break 'a;
                 }
 
-                if sandlot::keyboard::mod_state() & SDL_KMOD_CTRL != 0 {
+                if video.keyboard_mod_state() & SDL_KMOD_CTRL != 0 {
                     let mut begin: usize;
                     let mut end: usize;
 
@@ -156,8 +156,7 @@ impl Field {
             }
 
             SDLK_V => {
-                if sandlot::keyboard::mod_state() & SDL_KMOD_CTRL != 0 && video.clipboard_has_text()
-                {
+                if video.keyboard_mod_state() & SDL_KMOD_CTRL != 0 && video.clipboard_has_text() {
                     let clip = video.clipboard_text();
                     self.process_str(clip.to_str(), fonts, atlas);
 

@@ -10,7 +10,7 @@ use sandlot::{
     msgbox::ButtonLayout,
     rect::Point,
     renderer::Renderer,
-    ttf,
+    s, ttf,
     window::Window,
 };
 
@@ -26,24 +26,23 @@ fn fail(e: Error) {
     use sandlot::msgbox;
     use sandlot::msgbox::Severity;
 
-    let msg = e.into_cstring();
     chk!(msgbox::show(
         Severity::Error,
         ButtonLayout::LeftToRight,
-        c"Game launch failed",
-        &msg
+        s!("Game launch failed"),
+        e.as_str()
     ));
 }
 
 fn run() -> Result<()> {
     let ctx = Context::builder()
-        .name(c"Quest")
-        .version(c"0.1.0")
-        .creator(c"lyorig")
+        .name(s!("Quest"))
+        .version(s!("0.1.0"))
+        .creator(s!("lyorig"))
         .kind(AppKind::Game)
-        .url(c"https://github.com/lyorig/quest-rs")
-        .identifier(c"cz.lyorig.quest")
-        .copyright(c"Copyright (c) 2026 lyorig. All rights reserved.")
+        .url(s!("https://github.com/lyorig/quest-rs"))
+        .identifier(s!("cz.lyorig.quest"))
+        .copyright(s!("Copyright (c) 2026 lyorig. All rights reserved."))
         .build()?;
 
     let vid = ManuallyDrop::new(Video::init(ctx.as_ref())?);
@@ -51,7 +50,7 @@ fn run() -> Result<()> {
     let props = ctx.global_properties()?;
 
     let window = Window::builder(props)
-        .title(c"HalodaQuest")
+        .title(s!("HalodaQuest"))
         .size(Point::new(1280, 720))
         .position(Point::new(Window::POS_CENTERED, Window::POS_CENTERED))
         .resizable(true)

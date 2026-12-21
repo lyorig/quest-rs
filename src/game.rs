@@ -191,7 +191,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
 
         self.console = match self.console.take() {
             None => {
-                chk!(self.video.events().enable_text_input(wnd));
+                chk!(self.video.enable_text_input(wnd));
 
                 let np = self.console_cache.next_placeholder();
                 self.font_alloc(CONSOLE_FONT, np);
@@ -205,7 +205,7 @@ impl<'ctx, 'vid, 'wnd, 'rnd, 'ttf> Game<'ctx, 'vid, 'wnd, 'rnd, 'ttf> {
             }
 
             Some(ac) => {
-                chk!(self.video.events().disable_text_input(wnd));
+                chk!(self.video.disable_text_input(wnd));
 
                 self.fonts
                     .free(CONSOLE_FONT, self.console_cache.writer.data());
